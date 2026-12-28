@@ -9,6 +9,8 @@ HalToneResult dac_path_start(uint32_t sample_rate);
 void dac_path_stop(void);
 void dac_path_stop_if_up(void);
 bool dac_path_is_up(void);
+bool dac_bus_send(const uint8_t *bytes, uint32_t count);
+bool dac_bus_receive(const uint8_t *header, uint32_t header_count, uint8_t *bytes, uint32_t count);
 bool dac_path_amp_on(void);
 void dac_path_follow_route(void);
 void dac_path_set_fade_service(void (*service)(void));
