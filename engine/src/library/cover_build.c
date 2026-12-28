@@ -63,8 +63,6 @@ typedef struct CoverState {
     uint32_t key;
     char path[SCAN_PATH_CAPACITY + 2];
     CoverMatch matches[STEM_COUNT];
-    uint16_t full[COVER_FULL_PIXELS];
-    uint16_t half[COVER_HALF_PIXELS];
     uint16_t folders[MAX_FOLDERS];
     uint32_t folder_count;
     CoverLayout layout;
@@ -78,6 +76,8 @@ typedef struct CoverState {
     uint32_t next_slot;
     uint8_t *decode_memory;
     uint32_t decode_size;
+    uint16_t full[COVER_FULL_PIXELS];
+    uint16_t half[COVER_HALF_PIXELS];
 } CoverState;
 
 static uint8_t *take(uint8_t **cursor, uint8_t *end, uint32_t bytes)

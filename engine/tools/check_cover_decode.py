@@ -10,8 +10,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-FULL = 112
-HALF = 56
+FULL = 144
+HALF = 72
 RECORD_BYTES = (FULL * FULL + HALF * HALF) * 2
 EXIT_BASE = 10
 RESULTS = {0: "ok", 1: "unsupported", 2: "corrupt", 3: "too big", 4: "no memory"}

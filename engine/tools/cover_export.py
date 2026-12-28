@@ -11,8 +11,8 @@ import library_index
 
 MAGIC = b"EMCV"
 VERSION = 1
-FULL_SIZE = 112
-HALF_SIZE = 56
+FULL_SIZE = 144
+HALF_SIZE = 72
 HEADER = struct.Struct("<4sHHHHI")
 ENTRY = struct.Struct("<II")
 FNV_OFFSET = 2166136261
