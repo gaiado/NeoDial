@@ -9,8 +9,12 @@
 #include "library/library.h"
 #include "ui/cover_flow.h"
 
+#ifndef ECHO_COVER_CACHE_SLOTS
+#define ECHO_COVER_CACHE_SLOTS COVER_FLOW_MAX_VISIBLE
+#endif
+
 enum {
-    COVER_CACHE_SLOTS = COVER_FLOW_MAX_VISIBLE
+    COVER_CACHE_SLOTS = ECHO_COVER_CACHE_SLOTS
 };
 
 typedef enum CoverState {
