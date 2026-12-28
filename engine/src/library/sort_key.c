@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 #include "core/utf8.h"
-#include "sort_fold_table.h"
+#include "fold_table.h"
 
 enum {
     HANGUL_FIRST = 0xAC00,
@@ -65,16 +65,22 @@ static void append_code_point(KeyBuilder *builder, uint32_t code_point)
     append_bytes(builder, bytes, length);
 }
 
-typedef struct FoldTable {
-    const FoldRun *runs;
-    uint32_t run_count;
-    const FoldText *texts;
-    uint32_t text_count;
-    const uint8_t *bytes;
-} FoldTable;
+#ifdef ECHO_SORT_FOLD_LOADER
+const FoldTable *ECHO_SORT_FOLD_LOADER(void);
 
+static const FoldTable *sort_table(void)
+{
+    return ECHO_SORT_FOLD_LOADER();
+}
+#else
 static const FoldTable SORT_TABLE = {SORT_FOLD_RUNS, SORT_FOLD_RUN_COUNT, SORT_FOLD_TEXTS,
                                      SORT_FOLD_TEXT_COUNT, SORT_FOLD_BYTES};
+
+static const FoldTable *sort_table(void)
+{
+    return &SORT_TABLE;
+}
+#endif
 static const FoldTable CASE_TABLE = {CASE_FOLD_RUNS, CASE_FOLD_RUN_COUNT, CASE_FOLD_TEXTS,
                                      CASE_FOLD_TEXT_COUNT, CASE_FOLD_BYTES};
 
@@ -156,7 +162,8 @@ static void append_folded(KeyBuilder *builder, uint32_t code_point)
         append_hangul(builder, code_point);
         return;
     }
-    if (code_point < 0x80 || !append_from_table(builder, &SORT_TABLE, code_point)) {
+    const FoldTable *table = code_point < 0x80 ? NULL : sort_table();
+    if (table == NULL || !append_from_table(builder, table, code_point)) {
         append_code_point(builder, code_point);
     }
 }
