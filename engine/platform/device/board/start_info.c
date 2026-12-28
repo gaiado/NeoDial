@@ -60,9 +60,7 @@ __attribute__((used)) void device_fault_handler(const uint32_t *frame)
     start_record_fault(&record, register_read(SCB_CFSR), register_read(SCB_HFSR),
                        frame[STACKED_PC_WORD]);
     board_panic_show("FAULT", frame, register_read(SCB_CFSR));
-    for (;;) {
-        board_watchdog_kick();
-    }
+    board_panic_hold();
 }
 
 void board_stall_report(const uint32_t *frame)
@@ -76,6 +74,7 @@ void board_stall_report(const uint32_t *frame)
     }
     start_record_stall(&record, &snapshot);
     board_panic_show("STALL", frame, register_read(SCB_CFSR));
+    board_panic_hold();
 }
 
 void board_start_record_update(HalUpdateRecord update)
