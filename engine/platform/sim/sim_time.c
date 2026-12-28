@@ -87,3 +87,11 @@ bool hal_time_write(const HalTime *wanted_time)
     clock_unset = false;
     return true;
 }
+
+void hal_time_probe(HalTimeProbe *probe)
+{
+    *probe = (HalTimeProbe){.answered = !clock_absent};
+    if (!clock_absent) {
+        probe->found[probe->count++] = 0x51;
+    }
+}

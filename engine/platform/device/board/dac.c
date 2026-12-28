@@ -211,6 +211,26 @@ static void start_i2c(void)
     i2c_port_start(&port, I2C0_BASE, I2C_TIMEOUT_MS, I2C_BUS_KHZ);
 }
 
+static void bus_ready(void)
+{
+    if (!dac_up) {
+        start_soc_clocks();
+        start_i2c();
+    }
+}
+
+bool dac_bus_send(const uint8_t *bytes, uint32_t count)
+{
+    bus_ready();
+    return i2c_send(&port, bytes, count);
+}
+
+bool dac_bus_receive(const uint8_t *header, uint32_t header_count, uint8_t *bytes, uint32_t count)
+{
+    bus_ready();
+    return i2c_receive(&port, header, header_count, bytes, count);
+}
+
 static void set_bits(uint32_t address, uint32_t mask, uint32_t bits)
 {
     register_write(address, (register_read(address) & ~mask) | bits);
