@@ -8,6 +8,10 @@
 #include "hal/system.h"
 #include "usb.h"
 
+#define TRAIL_STACK_TOP 0x03004000u
+#define TRAIL_CODE_FIRST 0x03050000u
+#define TRAIL_CODE_LAST 0x0308F000u
+
 enum {
     SCALE = 2,
     GLYPH_WIDTH = PANIC_GLYPH_ADVANCE * SCALE,
@@ -23,6 +27,8 @@ enum {
     STACKED_PC_WORD = 6,
     FRAME_WORDS = 8,
     WORDS_PER_LINE = 3,
+    TRAIL_LINES = 5,
+    HOLD_POLLS = 2000000,
     WHITE = 0xFFFF,
     BLACK = 0x0000
 };
@@ -102,6 +108,48 @@ static void draw_words_line(const uint32_t *words)
     draw_line(text);
 }
 
+static bool looks_like_return(uint32_t word)
+{
+    return (word & 1u) != 0 && word >= TRAIL_CODE_FIRST && word < TRAIL_CODE_LAST;
+}
+
+static void draw_trail(const uint32_t *word)
+{
+    const uint32_t *top = (const uint32_t *)(uintptr_t)TRAIL_STACK_TOP;
+    uint32_t found[WORDS_PER_LINE];
+    int count = 0;
+    int lines = 0;
+    for (; word < top && lines < TRAIL_LINES; word++) {
+        if (!looks_like_return(*word)) {
+            continue;
+        }
+        found[count++] = *word;
+        if (count == WORDS_PER_LINE) {
+            draw_words_line(found);
+            count = 0;
+            lines++;
+        }
+    }
+    if (count > 0 && lines < TRAIL_LINES) {
+        for (; count < WORDS_PER_LINE; count++) {
+            found[count] = 0;
+        }
+        draw_words_line(found);
+    }
+}
+
+void board_panic_hold(void)
+{
+    uint32_t held = 0;
+    for (;;) {
+        board_watchdog_kick();
+        held = board_power_key_down() ? held + 1 : 0;
+        if (held >= HOLD_POLLS) {
+            board_power_cut();
+        }
+    }
+}
+
 void board_panic_show(const char *title, const uint32_t *frame, uint32_t status)
 {
     start_screen(title);
@@ -110,6 +158,7 @@ void board_panic_show(const char *title, const uint32_t *frame, uint32_t status)
     draw_words_line(frame + FRAME_WORDS);
     draw_words_line(frame + FRAME_WORDS + WORDS_PER_LINE);
     draw_run_line();
+    draw_trail(frame + FRAME_WORDS);
 }
 
 void board_panic_poll_power(uint32_t now_ms)
