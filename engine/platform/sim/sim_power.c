@@ -9,6 +9,7 @@ typedef struct SimPower {
 
 enum {
     EMPTY_MILLIVOLTS = 3450,
+    BELOW_EMPTY_MILLIVOLTS = 100,
     MILLIVOLTS_PER_PERCENT_TENFOLD = 75
 };
 
@@ -17,6 +18,11 @@ static SimPower power;
 void sim_power_configure(uint8_t battery_percent, bool charging)
 {
     uint32_t millivolts = EMPTY_MILLIVOLTS + battery_percent * MILLIVOLTS_PER_PERCENT_TENFOLD / 10;
+    /* An empty battery reads below the level the player switches off at, so a script can
+     * exercise the low-battery shutdown. */
+    if (battery_percent == 0) {
+        millivolts = EMPTY_MILLIVOLTS - BELOW_EMPTY_MILLIVOLTS;
+    }
     power = (SimPower){
         .battery = {.known = true,
                     .percent = battery_percent,

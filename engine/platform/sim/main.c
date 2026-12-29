@@ -162,6 +162,10 @@ static void run(SimSession *session)
         session->frames++;
         finish_frame(session, frame_started_ms, &next_title_ms);
     }
+    /* A script reads this to tell that the player switched itself off, and when. */
+    if (sim_power_off_requested()) {
+        printf("power off at frame %u\n", (unsigned)session->frames);
+    }
 }
 
 static int finish(const SimOptions *options)
