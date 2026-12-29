@@ -220,6 +220,9 @@ static void start_chosen_session(int choice)
 static void keep_asking(void)
 {
     int choice = app_choice_step();
+    if (choice == APP_CHOICE_ACTIVE) {
+        ask_started_ms = hal_clock_milliseconds();
+    }
     bool timed_out = hal_clock_milliseconds() - ask_started_ms >= ASK_TIMEOUT_MS;
     if (choice < 0 && !timed_out) {
         return;
