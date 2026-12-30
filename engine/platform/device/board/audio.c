@@ -336,9 +336,11 @@ static AudioSource chosen_source(void)
     if (source_kind == SOURCE_OPUS || source_kind == SOURCE_VORBIS) {
         return core1_source_ogg_interface(&core1_source);
     }
+#ifndef ECHO_NO_QOA /* a firmware short of code window can leave QOA playback out */
     if (source_kind == SOURCE_QOA) {
         return core1_source_qoa_interface(&core1_source);
     }
+#endif
     return using_core1 ? core1_source_interface(&core1_source)
                        : flac_source_interface(&software_source);
 }
